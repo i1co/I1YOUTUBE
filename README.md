@@ -1,18 +1,22 @@
 # I1YOUTUBE
 
-Builds the official [TeamNewPipe/NewPipe](https://github.com/TeamNewPipe/NewPipe) Android application through GitHub Actions.
+This repository provides a reproducible GitHub Actions build for the official [TeamNewPipe/NewPipe](https://github.com/TeamNewPipe/NewPipe) Android source.
 
-## Build APK
+## Build an installable APK
 
-1. Open **Actions**.
+1. Open the **Actions** tab.
 2. Select **Build NewPipe APK**.
-3. Choose **Run workflow** (or push a commit to `main`).
-4. When the workflow finishes successfully, download the APK from **Artifacts**.
+3. Select **Run workflow** (or push a commit to `main`).
+4. Open the completed run and download the `I1-NewPipe-Android-APK` artifact.
 
-The workflow checks out the upstream NewPipe source at build time. It does not modify or redistribute NewPipe source files in this repository.
+The workflow checks out the upstream NewPipe `master` branch, records the exact upstream commit in the job summary, and builds the `continuous` variant with JDK 21.
 
-## Security and signing
+## APK signing and installation
 
-The GitHub Actions artifact is a build output, not an independently security-audited binary. Verify the workflow logs and compare the source revision used for the build with the upstream NewPipe repository. A locally built APK may have a different signing certificate from the official F-Droid/GitHub release and may not install as an update over an existing installation.
+The upstream NewPipe project configures the `continuous` variant to use the Gradle debug signing key. This produces an installable personal/testing APK. It is **not** signed with NewPipe's official release key, so it cannot update an official NewPipe installation in place. A later build may also use a different ephemeral GitHub Actions debug key.
 
-No signing secrets or Google account credentials are used.
+The APK is built from upstream source without custom ad-blocking modifications or bundled third-party code. No Google account credentials or signing secrets are used.
+
+## Security and licensing
+
+Review the workflow and the upstream NewPipe source before installing. The artifact is a personal build, not an independently security-audited release. NewPipe is licensed under GPL-3.0-or-later; see the upstream repository for license and source notices.
