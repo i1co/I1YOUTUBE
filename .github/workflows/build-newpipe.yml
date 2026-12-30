@@ -1,0 +1,49 @@
+name: Build NewPipe APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout I1YOUTUBE
+        uses: actions/checkout@v4
+
+      - name: Checkout official NewPipe source
+        uses: actions/checkout@v4
+        with:
+          repository: TeamNewPipe/NewPipe
+          path: NewPipe
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Build release APK
+        working-directory: NewPipe
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NewPipe-release-unsigned-or-project-signed
+          path: NewPipe/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
