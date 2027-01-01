@@ -43,9 +43,8 @@ jobs:
           test -n "$sdkmanager_path"
           echo "Using sdkmanager: $sdkmanager_path"
           yes | "$sdkmanager_path" --licenses >/dev/null || true
-          "$sdkmanager_path" --list --channel=3 > "$RUNNER_TEMP/android-sdk-packages.txt"
-          grep -E "platforms;android-37|build-tools;36.0.0" "$RUNNER_TEMP/android-sdk-packages.txt" || true
-          "$sdkmanager_path" --channel=3 "platforms;android-37" "build-tools;36.0.0"
+          yes | "$sdkmanager_path" --licenses >/dev/null || true
+          "$sdkmanager_path" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Record upstream source revisions
         run: |
@@ -62,6 +61,11 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
+          # API 37 is not yet available on the GitHub runner SDK repository.
+          # PipePipe's targetSdk is already 36; compile this test build against API 36
+          # without modifying the upstream tag or the user's repository source.
+          sed -i 's/compileSdk 37/compileSdk 36/' app/build.gradle
+          grep -nE 'compileSdk|targetSdk' app/build.gradle
           ./gradlew --no-daemon :app:assembleDebug
           mkdir -p ../../dist
           apk="$(find app/build/outputs/apk/debug -maxdepth 1 -type f -name '*arm64-v8a*debug.apk' | head -n 1)"
