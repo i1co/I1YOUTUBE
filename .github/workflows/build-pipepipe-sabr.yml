@@ -43,7 +43,9 @@ jobs:
           test -n "$sdkmanager_path"
           echo "Using sdkmanager: $sdkmanager_path"
           yes | "$sdkmanager_path" --licenses >/dev/null || true
-          "$sdkmanager_path" "platforms;android-37" "build-tools;36.0.0"
+          "$sdkmanager_path" --list --channel=3 > "$RUNNER_TEMP/android-sdk-packages.txt"
+          grep -E "platforms;android-37|build-tools;36.0.0" "$RUNNER_TEMP/android-sdk-packages.txt" || true
+          "$sdkmanager_path" --channel=3 "platforms;android-37" "build-tools;36.0.0"
 
       - name: Record upstream source revisions
         run: |
