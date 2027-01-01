@@ -55,14 +55,14 @@ jobs:
           ./gradlew --no-daemon assembleContinuous --stacktrace
           mkdir -p ../dist
           cp app/build/outputs/apk/continuous/*.apk ../dist/NewPipe-I1-SABR-test.apk
-          sha256sum ../dist/NewPipe-I1-continuous.apk | tee ../dist/SHA256SUMS.txt
+          sha256sum ../dist/NewPipe-I1-SABR-test.apk | tee ../dist/SHA256SUMS.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: I1-NewPipe-SABR-Test-APK
           path: |
-            dist/NewPipe-I1-continuous.apk
+            dist/NewPipe-I1-SABR-test.apk
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
