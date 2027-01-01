@@ -1,22 +1,41 @@
 # I1YOUTUBE
 
-This repository provides a reproducible GitHub Actions build for the official [TeamNewPipe/NewPipe](https://github.com/TeamNewPipe/NewPipe) Android source.
+This repository contains two separate Android build workflows for personal testing:
 
-## Build an installable APK
+1. **NewPipe** — built from the official [TeamNewPipe/NewPipe](https://github.com/TeamNewPipe/NewPipe) source.
+2. **PipePipe MWEB/SABR test build** — built from the independent [PipePipe](https://github.com/InfinityLoop1308/PipePipe) fork, which includes a YouTube SABR playback path.
 
-1. Open the **Actions** tab.
+## NewPipe build
+
+1. Open **Actions**.
 2. Select **Build NewPipe APK**.
-3. Select **Run workflow** (or push a commit to `main`).
-4. Open the completed run and download the `I1-NewPipe-Android-APK` artifact.
+3. Select **Run workflow**.
+4. Download the `I1-NewPipe-Android-APK` artifact from a successful run.
 
-The workflow checks out the upstream NewPipe `master` branch, records the exact upstream commit in the job summary, and builds the `continuous` variant with JDK 21.
+The workflow checks out NewPipe's upstream `master` branch and builds its `continuous` variant.
 
-## APK signing and installation
+## PipePipe MWEB/SABR test build
 
-The upstream NewPipe project configures the `continuous` variant to use the Gradle debug signing key. This produces an installable personal/testing APK. It is **not** signed with NewPipe's official release key, so it cannot update an official NewPipe installation in place. A later build may also use a different ephemeral GitHub Actions debug key.
+This is provided as an alternative because the NewPipe 0.29.3 build tested on the Samsung S23 Ultra returned HTTP 403 for every YouTube video. The upstream NewPipe issue and extractor work indicate that the YouTube playback implementation is undergoing a larger SABR/streaming integration; simply updating the Extractor dependency is not compatible with the old app API.
 
-The APK is built from upstream source without custom ad-blocking modifications or bundled third-party code. No Google account credentials or signing secrets are used.
+The PipePipe build uses the upstream `v5.7.2-beta` tag and its pinned submodules. That version configures **MWEB (SABR)** as the default YouTube playback endpoint.
+
+1. Open **Actions**.
+2. Select **Build PipePipe MWEB-SABR APK (Android 17 test)**.
+3. Select **Run workflow**.
+4. Download `I1-PipePipe-MWEB-SABR-Android17-arm64` from a successful run.
+5. Install the APK on an ARM64 Android device and test YouTube playback.
+
+### Important network note
+
+MWEB/SABR may require YouTube's token-verification endpoints. If playback still fails, check DNS filtering and ensure `jnn-pa.googleapis.com` and the required Google API domains are not blocked. Do not disable device security or install a certificate to make playback work.
+
+## Signing and installation
+
+Both workflows create personal/debug test APKs, not official upstream release-signed APKs. They may not install as updates over official NewPipe/PipePipe releases. The PipePipe build uses a debug application ID suffix, so it can be installed separately from the normal PipePipe app.
+
+Each artifact includes a SHA-256 file for integrity checking. A successful build confirms compilation and packaging, not successful playback on every network/device. YouTube changes its playback protocol frequently, so the APK still needs real-device testing.
 
 ## Security and licensing
 
-Review the workflow and the upstream NewPipe source before installing. The artifact is a personal build, not an independently security-audited release. NewPipe is licensed under GPL-3.0-or-later; see the upstream repository for license and source notices.
+The workflows build from the named upstream repositories and do not add Google account credentials or signing secrets. Review upstream source, workflow logs, and license notices before distributing binaries. NewPipe and PipePipe are open-source projects with their own licenses and release/signing policies; see each upstream repository for details.
