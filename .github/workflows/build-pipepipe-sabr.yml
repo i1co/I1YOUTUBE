@@ -61,11 +61,14 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          # API 37 is not yet available on the GitHub runner SDK repository.
-          # PipePipe's targetSdk is already 36; compile this test build against API 36
-          # without modifying the upstream tag or the user's repository source.
+          # The runner currently exposes Android API 36, while the upstream beta
+          # uses a few AndroidX artifacts that require compileSdk 37.
+          # For this test-only build, use compatible AndroidX versions and compileSdk 36.
+          # targetSdk remains 36; the upstream tag and pinned submodules are untouched.
           sed -i 's/compileSdk 37/compileSdk 36/' app/build.gradle
-          grep -nE 'compileSdk|targetSdk' app/build.gradle
+          sed -i "s/androidx.core:core-ktx:1.19.0/androidx.core:core-ktx:1.17.0/" app/build.gradle
+          sed -i "s/androidxLifecycleVersion = '2.11.0'/androidxLifecycleVersion = '2.10.0'/" app/build.gradle
+          grep -nE 'compileSdk|targetSdk|core-ktx|androidxLifecycleVersion' app/build.gradle
           ./gradlew --no-daemon :app:assembleDebug
           mkdir -p ../../dist
           apk="$(find app/build/outputs/apk/debug -maxdepth 1 -type f -name '*arm64-v8a*debug.apk' | head -n 1)"
