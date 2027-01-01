@@ -3,7 +3,7 @@ name: Build NewPipe APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, 'test/**' ]
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: TeamNewPipe/NewPipe
-          ref: master
+          ref: dev
           path: NewPipe
           fetch-depth: 1
 
@@ -38,8 +38,15 @@ jobs:
         working-directory: NewPipe
         run: |
           echo "Upstream repository: https://github.com/TeamNewPipe/NewPipe" >> "$GITHUB_STEP_SUMMARY"
-          echo "Upstream branch: master" >> "$GITHUB_STEP_SUMMARY"
+          echo "Upstream branch: dev" >> "$GITHUB_STEP_SUMMARY"
           echo "Upstream commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pin NewPipe Extractor to SABR implementation
+        working-directory: NewPipe
+        run: |
+          sed -i 's/teamnewpipe-newpipe-extractor = "61aec463538cd31de4751d9ee501fdce5b402564"/teamnewpipe-newpipe-extractor = "99cd6f688315df1f558d8cb6e3d86447456fe8c1"/' gradle/libs.versions.toml
+          grep 'teamnewpipe-newpipe-extractor =' gradle/libs.versions.toml
+          echo "Extractor SABR commit: 99cd6f688315df1f558d8cb6e3d86447456fe8c1" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build installable Continuous APK
         working-directory: NewPipe
@@ -47,13 +54,13 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleContinuous --stacktrace
           mkdir -p ../dist
-          cp app/build/outputs/apk/continuous/*.apk ../dist/NewPipe-I1-continuous.apk
+          cp app/build/outputs/apk/continuous/*.apk ../dist/NewPipe-I1-SABR-test.apk
           sha256sum ../dist/NewPipe-I1-continuous.apk | tee ../dist/SHA256SUMS.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: I1-NewPipe-Android-APK
+          name: I1-NewPipe-SABR-Test-APK
           path: |
             dist/NewPipe-I1-continuous.apk
             dist/SHA256SUMS.txt
